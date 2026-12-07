@@ -49,7 +49,6 @@ from NetUtils import Endpoint, ClientStatus, NetworkItem, decode, encode, Networ
 from BaseClasses import ItemClassification
 from apmw.multiserver.gamespackagecache import GamesPackageCache
 
-
 min_client_version = Version(0, 5, 0)
 max_say_length = 2000  # longest chat message the server relays; longer Say packets get InvalidPacket
 colorama.just_fix_windows_console()
@@ -1520,6 +1519,22 @@ class ClientMessageProcessor(CommonCommandProcessor):
     def output_multiple(self, texts: typing.List[str]):
         self.ctx.notify_client_multiple(self.client, texts, {"type": "CommandResult"})
 
+    def _cmd_deaths(self) -> bool:
+        """Display hardcore death counts for all configured players."""
+
+        tracker = self.ctx.hardcore
+
+        if not tracker or not tracker.enabled:
+            self.output(
+                "Hardcore Death Tracker is not enabled."
+            )
+            return False
+
+        self.output_multiple(
+            tracker.get_death_summary()
+        )
+        return True
+
     def default(self, raw: str):
         pass  # default is client sending just text
 
@@ -2226,6 +2241,12 @@ async def process_client_cmd(ctx: Context, client: Client, args: dict):
             for name, expected_type in (
                 ("teams", int), ("games", str), ("tags", str), ("slots", int)
             ):
+                if (
+                    ctx.hardcore
+                    and "DeathLink" in args.get("tags", [])
+                ):
+                    ctx.hardcore.handle_deathlink(client, args.get("data", {}))
+
                 if name not in args:
                     continue
 
@@ -2767,6 +2788,11 @@ def parse_args() -> argparse.Namespace:
     #0 -> recommended for tournaments to force a level playing field, only allow an exact version match
     """)
     parser.add_argument('--log_network', default=defaults["log_network"], action="store_true")
+    parser.add_argument(
+        '--hardcore_config',
+        default=None,
+        help="Path to the hardcore death tracker JSON configuration."
+    )
     args = parser.parse_args()
     return args
 
@@ -2838,6 +2864,15 @@ async def main(args: argparse.Namespace):
 
     try:
         ctx.load(data_filename, args.use_embedded_options)
+        ctx.hardcore = None
+
+        if args.hardcore_config:
+            from HardcoreDeathLink import HardcoreDeathTracker
+
+            ctx.hardcore = HardcoreDeathTracker(
+                args.hardcore_config,
+                ctx
+            )
 
     except Exception as e:
         logging.exception(f"Failed to read multiworld data ({e})")

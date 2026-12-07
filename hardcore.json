@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "state_file": "hardcore_state.json",
+  "slots": {
+    "1": {
+      "max_deaths": 50
+    }
+  }
+}
