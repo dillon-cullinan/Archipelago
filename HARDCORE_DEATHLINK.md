@@ -37,6 +37,7 @@ The recommended method is to clone the repository using Git:
 ```bash
 git clone https://github.com/dillon-cullinan/Archipelago.git
 cd Archipelago
+git checkout feat/HardcoreDeathLink
 ```
 
 Alternatively, you can download the source without Git:
