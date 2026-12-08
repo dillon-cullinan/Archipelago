@@ -42,7 +42,7 @@ git checkout feat/HardcoreDeathLink
 
 Alternatively, you can download the source without Git:
 
-1. Open the [GitHub repository](https://github.com/dillon-cullinan/Archipelago).
+1. Open the branch on the [GitHub repository](https://github.com/dillon-cullinan/Archipelago/tree/feat/HardcoreDeathLink).
 2. Click the **Code** button.
 3. Select **Download ZIP**.
 4. Extract the archive to a directory on your computer.
